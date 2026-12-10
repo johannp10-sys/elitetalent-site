@@ -177,6 +177,34 @@
   .band .wrap{position:relative; z-index:1; height:100%; display:flex; flex-direction:column; justify-content:center;}
   .band blockquote{margin:0; font-family:'Fraunces',serif; font-size:clamp(26px,3.4vw,40px); line-height:1.2; max-width:22ch;}
   .band p{margin-top:16px; color:#D9DCE8; max-width:46ch; font-size:16px;}
+  /* 3D mosaic scene */
+  .mosaic{perspective:1100px;}
+  .mosaic .scene{position:absolute; inset:0; transform-style:preserve-3d; will-change:transform;}
+  .mosaic figure{transform-style:preserve-3d; transition:box-shadow .4s;}
+  .mosaic figure::after{content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(115deg, rgba(255,255,255,0) 35%, rgba(255,255,255,.28) 50%, rgba(255,255,255,0) 65%);
+    background-size:250% 250%; background-position:var(--gx,100%) 0; mix-blend-mode:soft-light;}
+  /* 3D ring carousel */
+  .ring-wrap{background:linear-gradient(180deg, var(--paper) 0%, #E4E0D2 100%); padding:96px 0 40px; overflow:hidden;}
+  .ring-stage{position:relative; height:460px; perspective:1100px; perspective-origin:50% 35%; margin-top:20px; cursor:grab; touch-action:pan-y;}
+  .ring-stage:active{cursor:grabbing;}
+  .ring{position:absolute; left:50%; top:30px; width:230px; height:300px; margin-left:-115px; transform-style:preserve-3d; will-change:transform;}
+  .ring figure{position:absolute; inset:0; margin:0; border-radius:8px; overflow:hidden; backface-visibility:hidden;
+    box-shadow:0 30px 50px -28px rgba(27,36,64,.7); -webkit-box-reflect:below 10px linear-gradient(transparent 70%, rgba(255,255,255,.22));}
+  .ring img{width:100%; height:100%; object-fit:cover; display:block; pointer-events:none;}
+  .ring figcaption{position:absolute; left:0; right:0; bottom:0; padding:28px 14px 12px; color:#fff; font-size:13.5px; font-weight:500;
+    background:linear-gradient(transparent, rgba(15,20,38,.82));}
+  @media (max-width:640px){ .ring{width:170px; height:230px; margin-left:-85px;} .ring-stage{height:360px;} }
+  /* service photos in 3D */
+  .service .photo{transform-style:preserve-3d; position:relative;}
+  .service .photo::after{content:""; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.35), transparent 55%); opacity:0; transition:opacity .3s;}
+  .service:hover .photo::after{opacity:1;}
+  .service:hover .photo{transform:none;}
+  /* band ken burns */
+  .band img{animation:kenburns 22s ease-in-out infinite alternate;}
+  @keyframes kenburns{from{scale:1.02;} to{scale:1.16;}}
+  @media (prefers-reduced-motion: reduce){ .band img{animation:none;} }
   .photo-credit{font-size:12px; color:#8A8FA3;}
   .navright{display:flex; align-items:center; gap:14px;}
 </style>
@@ -233,11 +261,11 @@
         <li><span data-fr>Des profils présentés avec honnêteté, sans promesse excessive</span><span data-en>Profiles presented honestly, without overpromising</span></li>
       </ul>
     </div>
-    <div class="mosaic" aria-hidden="true">
-      <figure class="m1" data-depth="0.06"><img src="https://images.unsplash.com/photo-1688841747582-41097036109d?w=720&h=860&fit=crop&crop=faces&auto=format&q=72" alt="" loading="lazy"><figcaption><span data-fr>Savoir-faire technique</span><span data-en>Hands-on expertise</span></figcaption></figure>
-      <figure class="m2" data-depth="-0.05"><img src="https://images.unsplash.com/photo-1758876201901-68f8f413bf4c?w=600&h=460&fit=crop&crop=faces&auto=format&q=72" alt="" loading="lazy"></figure>
-      <figure class="m3" data-depth="0.12"><img src="https://images.unsplash.com/photo-1521791136064-7986c2920216?w=640&h=440&fit=crop&crop=faces&auto=format&q=72" alt="" loading="lazy"><figcaption><span data-fr>La mise en relation</span><span data-en>The introduction</span></figcaption></figure>
-    </div>
+    <div class="mosaic" aria-hidden="true"><div class="scene">
+      <figure class="m1" data-z="40"><img src="https://images.unsplash.com/photo-1688841747582-41097036109d?w=720&h=860&fit=crop&crop=faces&auto=format&q=72" alt="" loading="lazy"><figcaption><span data-fr>Savoir-faire technique</span><span data-en>Hands-on expertise</span></figcaption></figure>
+      <figure class="m2" data-z="-60"><img src="https://images.unsplash.com/photo-1758876201901-68f8f413bf4c?w=600&h=460&fit=crop&crop=faces&auto=format&q=72" alt="" loading="lazy"></figure>
+      <figure class="m3" data-z="130"><img src="https://images.unsplash.com/photo-1521791136064-7986c2920216?w=640&h=440&fit=crop&crop=faces&auto=format&q=72" alt="" loading="lazy"><figcaption><span data-fr>La mise en relation</span><span data-en>The introduction</span></figcaption></figure>
+    </div></div>
   </div>
 </section>
 
@@ -276,6 +304,27 @@
       </li>
     </ul>
   </div>
+</section>
+
+<section class="ring-wrap">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2><span data-fr>Des métiers, des visages.</span><span data-en>Real trades, real people.</span></h2>
+      <p><span data-fr>Faites tourner la galerie : les savoir-faire que nous présentons aux employeurs.</span><span data-en>Spin the gallery: the skills we introduce to employers.</span></p>
+    </div>
+  </div>
+  <div class="ring-stage" aria-hidden="true"><div class="ring">
+      <figure><img src="https://images.unsplash.com/photo-1688841747582-41097036109d?w=460&h=600&fit=crop&crop=faces&auto=format&q=72" alt="" loading="lazy"><figcaption><span data-fr>Mécanique & mines</span><span data-en>Mining & mechanics</span></figcaption></figure>
+      <figure><img src="https://images.unsplash.com/photo-1758876201901-68f8f413bf4c?w=460&h=600&fit=crop&crop=faces&auto=format&q=72" alt="" loading="lazy"><figcaption><span data-fr>Soutien informatique</span><span data-en>IT support</span></figcaption></figure>
+      <figure><img src="https://images.unsplash.com/photo-1621905251918-48416bd8575a?w=460&h=600&fit=crop&crop=faces&auto=format&q=72" alt="" loading="lazy"><figcaption><span data-fr>Maintenance technique</span><span data-en>Technical maintenance</span></figcaption></figure>
+      <figure><img src="https://images.unsplash.com/photo-1622645916455-aa13b87438ec?w=460&h=600&fit=crop&auto=format&q=72" alt="" loading="lazy"><figcaption><span data-fr>Engins miniers</span><span data-en>Mining equipment</span></figcaption></figure>
+      <figure><img src="https://images.unsplash.com/photo-1604933762021-54a5858c9832?w=460&h=600&fit=crop&crop=faces&auto=format&q=72" alt="" loading="lazy"><figcaption><span data-fr>Bureautique & numérique</span><span data-en>Office & digital</span></figcaption></figure>
+      <figure><img src="https://images.unsplash.com/photo-1621905252472-943afaa20e20?w=460&h=600&fit=crop&crop=faces&auto=format&q=72" alt="" loading="lazy"><figcaption><span data-fr>Sécurité sur site</span><span data-en>Site safety</span></figcaption></figure>
+      <figure><img src="https://images.unsplash.com/photo-1659188269611-a360680474f0?w=460&h=600&fit=crop&auto=format&q=72" alt="" loading="lazy"><figcaption><span data-fr>Diesel lourd</span><span data-en>Heavy diesel</span></figcaption></figure>
+      <figure><img src="https://images.unsplash.com/photo-1521791136064-7986c2920216?w=460&h=600&fit=crop&auto=format&q=72" alt="" loading="lazy"><figcaption><span data-fr>Mise en relation</span><span data-en>Introduction</span></figcaption></figure>
+      <figure><img src="https://images.unsplash.com/photo-1573496800440-5c9c48a8d0f0?w=460&h=600&fit=crop&crop=faces&auto=format&q=72" alt="" loading="lazy"><figcaption><span data-fr>Support utilisateurs</span><span data-en>User support</span></figcaption></figure>
+      <figure><img src="https://images.unsplash.com/photo-1660748255246-80f24d317070?w=460&h=600&fit=crop&auto=format&q=72" alt="" loading="lazy"><figcaption><span data-fr>Mines souterraines</span><span data-en>Underground mining</span></figcaption></figure>
+  </div></div>
 </section>
 
 <section class="process-wrap section" id="methode">
@@ -367,15 +416,56 @@
         el.style.transform = 'perspective(900px) rotateY(' + (x * 8) + 'deg) rotateX(' + (-y * 8) + 'deg) translateZ(6px)'; });
       el.addEventListener('mouseleave', function () { el.style.transform = ''; });
     });
-    // parallax depth for photos
-    if (!reduce) {
-      var layers = [].slice.call(document.querySelectorAll('[data-depth],[data-parallax]')), ticking = false;
-      var update = function () { ticking = false; var vh = innerHeight;
-        layers.forEach(function (el) { var r = el.parentElement.getBoundingClientRect(), mid = r.top + r.height / 2 - vh / 2;
-          if (el.hasAttribute('data-parallax')) el.style.transform = 'translate3d(0,' + Math.max(-90, Math.min(90, mid * -0.18)).toFixed(1) + 'px,0)';
-          else { var d = parseFloat(el.dataset.depth); mid = Math.max(-400, Math.min(400, mid)); el.style.transform = 'translate3d(0,' + (mid * d).toFixed(1) + 'px,0) rotateY(' + (mid * d * 0.03).toFixed(2) + 'deg)'; } }); };
-      addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true }); update();
+    // ===== 3D image motion =====
+    var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+    var vis = function (el) { var r = el.getBoundingClientRect(); return (r.top + r.height / 2 - innerHeight / 2) / innerHeight; }; // -1..1 around centre
+    // mosaic: layered depth, follows the mouse, floats when idle, swings in on scroll
+    var mosaic = document.querySelector('.mosaic'), scene = mosaic && mosaic.querySelector('.scene');
+    var mfig = scene ? [].slice.call(scene.querySelectorAll('figure')) : [];
+    mfig.forEach(function (f) { f.style.transform = 'translateZ(' + f.dataset.z + 'px)'; });
+    var mx = 0, my = 0, tx = 0, ty = 0;
+    if (mosaic) {
+      mosaic.parentElement.addEventListener('mousemove', function (e) { var r = mosaic.getBoundingClientRect(); tx = clamp((e.clientX - r.left) / r.width - .5, -.8, .8); ty = clamp((e.clientY - r.top) / r.height - .5, -.8, .8); });
+      mosaic.parentElement.addEventListener('mouseleave', function () { tx = ty = 0; });
     }
+    // ring carousel
+    var ring = document.querySelector('.ring'), rfig = ring ? [].slice.call(ring.querySelectorAll('figure')) : [];
+    var ringAngle = 0, ringVel = reduce ? 0 : 0.12, dragging = null;
+    function layoutRing() { if (!ring) return; var w = ring.offsetWidth, n = rfig.length, R = Math.round((w / 2) / Math.tan(Math.PI / n)) + 70;
+      rfig.forEach(function (f, i) { f.style.transform = 'rotateY(' + (i * 360 / n) + 'deg) translateZ(' + R + 'px)'; }); ring.dataset.r = R; }
+    layoutRing(); addEventListener('resize', layoutRing);
+    var stage = document.querySelector('.ring-stage');
+    if (stage) {
+      stage.addEventListener('pointerdown', function (e) { dragging = { x: e.clientX, a: ringAngle, t: performance.now() }; stage.setPointerCapture(e.pointerId); });
+      stage.addEventListener('pointermove', function (e) { if (!dragging) return; var na = dragging.a + (e.clientX - dragging.x) * 0.3; ringVel = (na - ringAngle) * 0.5; ringAngle = na; });
+      stage.addEventListener('pointerup', function () { dragging = null; });
+    }
+    // service photos: swing on scroll + glare under the mouse
+    var sphotos = [].slice.call(document.querySelectorAll('.service .photo'));
+    sphotos.forEach(function (p) { p.addEventListener('mousemove', function (e) { var r = p.getBoundingClientRect(); p.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%'); p.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%'); p.dataset.hx = ((e.clientX - r.left) / r.width - .5); p.dataset.hy = ((e.clientY - r.top) / r.height - .5); });
+      p.addEventListener('mouseleave', function () { p.dataset.hx = p.dataset.hy = 0; }); });
+    var band = document.querySelector('[data-parallax]');
+    function loop(now) {
+      var t = now / 1000;
+      if (scene) {
+        mx += (tx - mx) * 0.06; my += (ty - my) * 0.06;
+        var v = clamp(vis(mosaic), -1.2, 1.2), idleX = reduce ? 0 : Math.sin(t * 0.6) * 4, idleY = reduce ? 0 : Math.cos(t * 0.5) * 3;
+        scene.style.transform = 'rotateY(' + (mx * 26 + idleX - v * 22) + 'deg) rotateX(' + (-my * 18 + idleY + v * 8) + 'deg)';
+        mfig.forEach(function (f, i) { f.style.setProperty('--gx', (50 + mx * 120 + i * 10) + '%'); });
+      }
+      if (ring) {
+        if (!dragging) { ringVel += ((reduce ? 0 : 0.12) - ringVel) * 0.02; ringAngle += ringVel; }
+        var tiltX = stage ? clamp(vis(stage), -1, 1) * -10 : 0;
+        ring.style.transform = 'translateZ(-' + ring.dataset.r + 'px) rotateX(' + (-6 + tiltX) + 'deg) rotateY(' + ringAngle + 'deg)';
+      }
+      sphotos.forEach(function (p, i) {
+        var v = clamp(vis(p), -1, 1), hx = +p.dataset.hx || 0, hy = +p.dataset.hy || 0;
+        p.style.transform = 'perspective(900px) rotateY(' + (v * (i % 2 ? 28 : -28) + hx * 18) + 'deg) rotateX(' + (v * 10 - hy * 14) + 'deg) translateZ(' + ((1 - Math.abs(v)) * 20) + 'px)';
+      });
+      if (band && !reduce) band.style.translate = '0 ' + clamp(vis(band.parentElement) * -120, -90, 90).toFixed(1) + 'px';
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
     // Dotted-continent globe (d3-geo + Natural Earth land) with arcs Ouagadougou -> Canada / Australia
     var c = document.getElementById('globe'); if (!c) return;
     var dpr = Math.min(window.devicePixelRatio || 1, 2), W = 640, H = 440;
