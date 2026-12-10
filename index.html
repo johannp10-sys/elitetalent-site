@@ -147,6 +147,37 @@
   .reveal{opacity:0; transform:perspective(800px) translateY(28px) rotateX(10deg); transition:opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1);}
   .reveal.in{opacity:1; transform:none;}
   @media (prefers-reduced-motion: reduce){ .hero h1, .hero p.lede, .hero-actions{animation:none;} .reveal{opacity:1; transform:none; transition:none;} .tilt{transition:none;} }
+  .people{padding:96px 0 104px; overflow:hidden;}
+  .people-grid{display:grid; grid-template-columns:5fr 6fr; gap:64px; align-items:center;}
+  @media (max-width:900px){ .people-grid{grid-template-columns:1fr; gap:40px;} }
+  .people h2{font-size:clamp(28px,3.6vw,40px); line-height:1.15;}
+  .people p{margin-top:18px; font-size:16.5px; color:#3A4258; max-width:50ch;}
+  .people .points{list-style:none; padding:0; margin:26px 0 0; display:grid; gap:12px;}
+  .people .points li{padding-left:26px; position:relative; font-size:15.5px; color:#2A3350;}
+  .people .points li::before{content:""; position:absolute; left:0; top:9px; width:12px; height:2px; background:var(--gold);}
+  .mosaic{position:relative; height:520px; perspective:1200px;}
+  @media (max-width:520px){ .mosaic{height:400px;} }
+  .mosaic figure{position:absolute; margin:0; border-radius:6px; overflow:hidden; background:#ddd;
+    box-shadow:0 30px 60px -30px rgba(27,36,64,.55), 0 0 0 1px rgba(27,36,64,.06); will-change:transform;}
+  .mosaic img{width:100%; height:100%; object-fit:cover; display:block;}
+  .mosaic .m1{left:0; top:36px; width:56%; height:80%; z-index:2;}
+  .mosaic .m2{right:0; top:0; width:47%; height:47%; z-index:1;}
+  .mosaic .m3{right:0; bottom:0; width:47%; height:45%; z-index:3;}
+  .mosaic figcaption{position:absolute; left:12px; bottom:12px; background:rgba(250,249,245,.94); color:var(--ink);
+    font-size:12.5px; padding:5px 10px; border-radius:3px;}
+  .service.has-photo{grid-template-columns:64px 1fr 300px;}
+  @media (max-width:860px){ .service.has-photo{grid-template-columns:64px 1fr;} .service .photo{grid-column:2; } }
+  .service .photo{margin:0; border-radius:5px; overflow:hidden; height:190px; box-shadow:0 18px 36px -24px rgba(27,36,64,.5); transition:transform .5s cubic-bezier(.2,.7,.2,1);}
+  .service .photo img{width:100%; height:100%; object-fit:cover; display:block; transition:transform 1.2s cubic-bezier(.2,.7,.2,1);}
+  .service:hover .photo{transform:perspective(900px) rotateY(-6deg) translateZ(10px);}
+  .service:hover .photo img{transform:scale(1.06);}
+  .band{position:relative; height:420px; overflow:hidden; color:var(--white);}
+  .band img{position:absolute; left:0; top:-25%; width:100%; height:150%; object-fit:cover; will-change:transform;}
+  .band::after{content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(27,36,64,.88) 0%, rgba(27,36,64,.55) 55%, rgba(27,36,64,.15) 100%);}
+  .band .wrap{position:relative; z-index:1; height:100%; display:flex; flex-direction:column; justify-content:center;}
+  .band blockquote{margin:0; font-family:'Fraunces',serif; font-size:clamp(26px,3.4vw,40px); line-height:1.2; max-width:22ch;}
+  .band p{margin-top:16px; color:#D9DCE8; max-width:46ch; font-size:16px;}
+  .photo-credit{font-size:12px; color:#8A8FA3;}
   .navright{display:flex; align-items:center; gap:14px;}
 </style>
 </head>
@@ -191,6 +222,25 @@
   </div>
 </section>
 
+<section class="people">
+  <div class="wrap people-grid">
+    <div class="reveal">
+      <h2><span data-fr>Derrière chaque dossier, une personne.</span><span data-en>Behind every application, a person.</span></h2>
+      <p><span data-fr>Un recrutement réussi commence par une rencontre. Nous prenons le temps de connaître chaque candidat — son parcours, son savoir-faire, ses attentes — pour le présenter à l’employeur qui lui correspond vraiment.</span><span data-en>A successful hire starts with a real connection. We take the time to know each candidate — their background, skills and expectations — so we can introduce them to the employer who is genuinely the right fit.</span></p>
+      <ul class="points">
+        <li><span data-fr>Un échange direct avec chaque candidat avant toute présentation</span><span data-en>A direct conversation with every candidate before any introduction</span></li>
+        <li><span data-fr>Un interlocuteur unique pour l’employeur, du premier contact à l’entretien</span><span data-en>One point of contact for the employer, from first contact to interview</span></li>
+        <li><span data-fr>Des profils présentés avec honnêteté, sans promesse excessive</span><span data-en>Profiles presented honestly, without overpromising</span></li>
+      </ul>
+    </div>
+    <div class="mosaic" aria-hidden="true">
+      <figure class="m1" data-depth="0.06"><img src="https://images.unsplash.com/photo-1688841747582-41097036109d?w=720&h=860&fit=crop&crop=faces&auto=format&q=72" alt="" loading="lazy"><figcaption><span data-fr>Savoir-faire technique</span><span data-en>Hands-on expertise</span></figcaption></figure>
+      <figure class="m2" data-depth="-0.05"><img src="https://images.unsplash.com/photo-1758876201901-68f8f413bf4c?w=600&h=460&fit=crop&crop=faces&auto=format&q=72" alt="" loading="lazy"></figure>
+      <figure class="m3" data-depth="0.12"><img src="https://images.unsplash.com/photo-1521791136064-7986c2920216?w=640&h=440&fit=crop&crop=faces&auto=format&q=72" alt="" loading="lazy"><figcaption><span data-fr>La mise en relation</span><span data-en>The introduction</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
 <section class="section" id="services">
   <div class="wrap">
     <div class="section-head">
@@ -198,21 +248,23 @@
       <p><span data-fr>Nous nous concentrons sur des métiers précis, où les employeurs peinent à trouver les compétences dont ils ont besoin.</span><span data-en>We focus on specific trades where employers struggle to find the skills they need.</span></p>
     </div>
     <ul class="services">
-      <li class="service reveal">
+      <li class="service has-photo reveal">
         <div class="mark">AU</div>
         <div>
           <h3><span data-fr>Mécanique lourde &amp; mines — Australie</span><span data-en>Heavy diesel &amp; mining — Australia</span></h3>
           <p><span data-fr>Présentation de mécaniciens diesel et d’équipements miniers expérimentés à des employeurs et cabinets de recrutement du secteur minier et industriel.</span><span data-en>We introduce experienced heavy diesel and mining equipment mechanics to mining and industrial employers and recruitment firms.</span></p>
           <span class="tag"><span data-fr>Diesel lourd · Mines</span><span data-en>Heavy diesel · Mining</span></span>
         </div>
+        <figure class="photo"><img src="https://images.unsplash.com/photo-1622645916455-aa13b87438ec?w=640&h=400&fit=crop&auto=format&q=72" alt="" loading="lazy"></figure>
       </li>
-      <li class="service reveal">
+      <li class="service has-photo reveal">
         <div class="mark">CA</div>
         <div>
           <h3><span data-fr>Métiers techniques — Canada</span><span data-en>Skilled trades — Canada</span></h3>
           <p><span data-fr>Présentation de candidats qualifiés à des employeurs canadiens dans les métiers en manque de main-d’œuvre : agriculture, mécanique et maintenance, soutien informatique.</span><span data-en>We introduce qualified candidates to Canadian employers in trades facing labour shortages: agriculture, mechanics and maintenance, IT support.</span></p>
           <span class="tag"><span data-fr>Agriculture · Maintenance · Informatique</span><span data-en>Agriculture · Maintenance · IT support</span></span>
         </div>
+        <figure class="photo"><img src="https://images.unsplash.com/photo-1621905251918-48416bd8575a?w=640&h=400&fit=crop&crop=faces&auto=format&q=72" alt="" loading="lazy"></figure>
       </li>
       <li class="service reveal">
         <div class="mark">✓</div>
@@ -257,6 +309,14 @@
   </div>
 </section>
 
+<section class="band" aria-label="">
+  <img src="https://images.unsplash.com/photo-1521790797524-b2497295b8a0?w=1800&h=900&fit=crop&auto=format&q=72" alt="" loading="lazy" data-parallax>
+  <div class="wrap reveal">
+    <blockquote><span data-fr>Nous présentons. L’employeur choisit.</span><span data-en>We introduce. The employer decides.</span></blockquote>
+    <p><span data-fr>Notre rôle : créer la bonne rencontre entre un professionnel qualifié et un employeur qui a besoin de ses compétences.</span><span data-en>Our role: creating the right match between a qualified professional and an employer who needs their skills.</span></p>
+  </div>
+</section>
+
 <section class="section" id="contact">
   <div class="wrap">
     <div class="section-head">
@@ -280,6 +340,7 @@
 <footer class="wrap">
   <span>© 2026 Elite Talent · Ouagadougou, Burkina Faso</span>
   <span>recruitment@elitetalent.online · elitetalent.online</span>
+  <span class="photo-credit"><span data-fr>Photos d’illustration : Unsplash</span><span data-en>Illustrative photos: Unsplash</span></span>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
@@ -306,6 +367,15 @@
         el.style.transform = 'perspective(900px) rotateY(' + (x * 8) + 'deg) rotateX(' + (-y * 8) + 'deg) translateZ(6px)'; });
       el.addEventListener('mouseleave', function () { el.style.transform = ''; });
     });
+    // parallax depth for photos
+    if (!reduce) {
+      var layers = [].slice.call(document.querySelectorAll('[data-depth],[data-parallax]')), ticking = false;
+      var update = function () { ticking = false; var vh = innerHeight;
+        layers.forEach(function (el) { var r = el.parentElement.getBoundingClientRect(), mid = r.top + r.height / 2 - vh / 2;
+          if (el.hasAttribute('data-parallax')) el.style.transform = 'translate3d(0,' + Math.max(-90, Math.min(90, mid * -0.18)).toFixed(1) + 'px,0)';
+          else { var d = parseFloat(el.dataset.depth); mid = Math.max(-400, Math.min(400, mid)); el.style.transform = 'translate3d(0,' + (mid * d).toFixed(1) + 'px,0) rotateY(' + (mid * d * 0.03).toFixed(2) + 'deg)'; } }); };
+      addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true }); update();
+    }
     // Dotted-continent globe (d3-geo + Natural Earth land) with arcs Ouagadougou -> Canada / Australia
     var c = document.getElementById('globe'); if (!c) return;
     var dpr = Math.min(window.devicePixelRatio || 1, 2), W = 640, H = 440;
