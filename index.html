@@ -282,6 +282,8 @@
   <span>recruitment@elitetalent.online · elitetalent.online</span>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
 <script>
   (function () {
     var titles = { fr: 'Elite Talent — Mise en relation de talents à l’international', en: 'Elite Talent — International talent placement' };
@@ -304,39 +306,75 @@
         el.style.transform = 'perspective(900px) rotateY(' + (x * 8) + 'deg) rotateX(' + (-y * 8) + 'deg) translateZ(6px)'; });
       el.addEventListener('mouseleave', function () { el.style.transform = ''; });
     });
-    // rotating dotted globe with arcs Ouagadougou -> Canada / Australia
+    // Dotted-continent globe (d3-geo + Natural Earth land) with arcs Ouagadougou -> Canada / Australia
     var c = document.getElementById('globe'); if (!c) return;
-    var g = c.getContext('2d'), W = c.width, H = c.height, R = 196, cx = W / 2, cy = H / 2 + 4, D = Math.PI / 180;
-    var pts = [], N = 900, i;
-    for (i = 0; i < N; i++) { var yy = 1 - (i / (N - 1)) * 2, rr = Math.sqrt(1 - yy * yy), th = i * 2.39996; pts.push([Math.cos(th) * rr, yy, Math.sin(th) * rr]); }
-    var v = function (lat, lon) { return [Math.cos(lat * D) * Math.sin(lon * D), Math.sin(lat * D), Math.cos(lat * D) * Math.cos(lon * D)]; };
-    var places = [{ p: v(12.37, -1.52), n: 'Ouagadougou', c: '#1B2440' }, { p: v(45.5, -73.6), n: 'Canada', c: '#8F631C' }, { p: v(-31.95, 115.86), n: 'Australia', c: '#8F631C' }];
-    var slerp = function (a, b, t) { var d = Math.acos(Math.max(-1, Math.min(1, a[0]*b[0]+a[1]*b[1]+a[2]*b[2]))), s = Math.sin(d), k1 = Math.sin((1-t)*d)/s, k2 = Math.sin(t*d)/s; return [a[0]*k1+b[0]*k2, a[1]*k1+b[1]*k2, a[2]*k1+b[2]*k2]; };
-    var rot = 0.6, tilt = -0.32, drag = null, t0 = performance.now();
-    var proj = function (p) { var x = p[0]*Math.cos(rot) - p[2]*Math.sin(rot), z = p[0]*Math.sin(rot) + p[2]*Math.cos(rot), y = p[1]*Math.cos(tilt) - z*Math.sin(tilt); z = p[1]*Math.sin(tilt) + z*Math.cos(tilt); return [cx + x*R, cy - y*R, z]; };
-    function frame(now) {
-      if (!drag && !reduce) rot += 0.0035;
-      g.clearRect(0, 0, W, H);
-      var grd = g.createRadialGradient(cx - 50, cy - 60, 20, cx, cy, R); grd.addColorStop(0, '#FAF9F5'); grd.addColorStop(1, '#E6E3D6');
-      g.fillStyle = grd; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill(); g.strokeStyle = '#D2CDBC'; g.stroke();
-      for (i = 0; i < N; i++) { var q = proj(pts[i]); if (q[2] < 0) continue; g.fillStyle = 'rgba(47,93,85,' + (0.15 + q[2] * 0.55) + ')'; g.fillRect(q[0], q[1], 2.6, 2.6); }
-      var phase = ((now - t0) / 2600) % 1;
-      [1, 2].forEach(function (k) {
-        var a = places[0].p, b = places[k].p; g.beginPath(); var on = false;
-        for (var s = 0; s <= 60; s++) { var t = s / 60, m = slerp(a, b, t), lift = 1 + 0.28 * Math.sin(Math.PI * t), q = proj([m[0]*lift, m[1]*lift, m[2]*lift]);
-          if (q[2] < -0.15) { on = false; continue; } on ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); on = true; }
-        g.setLineDash([3, 7]); g.lineWidth = 1.6; g.strokeStyle = '#B9832A'; g.stroke(); g.setLineDash([]);
-        var m2 = slerp(a, b, phase), l2 = 1 + 0.28 * Math.sin(Math.PI * phase), q2 = proj([m2[0]*l2, m2[1]*l2, m2[2]*l2]);
-        if (q2[2] > -0.15 && !reduce) { g.fillStyle = '#B9832A'; g.beginPath(); g.arc(q2[0], q2[1], 3.6, 0, 7); g.fill(); }
-      });
-      g.font = '600 26px "IBM Plex Sans", sans-serif';
-      places.forEach(function (pl) { var q = proj(pl.p); if (q[2] < 0) return; g.fillStyle = pl.c; g.beginPath(); g.arc(q[0], q[1], 5, 0, 7); g.fill(); g.fillText(pl.n, q[0] + 9, q[1] - 8); });
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), W = 640, H = 440;
+    c.width = W * dpr; c.height = H * dpr; var g = c.getContext('2d'); g.scale(dpr, dpr);
+    function start(land) {
+      var R = 176, proj = d3.geoOrthographic().scale(R).translate([W / 2, H / 2 - 8]).clipAngle(90).precision(0.3);
+      var path = d3.geoPath(proj, g), grat = d3.geoGraticule10();
+      var ouaga = [-1.52, 12.37], dest = [{ p: [-73.6, 45.5], n: 'Canada' }, { p: [115.86, -31.95], n: 'Australia' }];
+      var dots = [];
+      if (land) for (var lat = -60; lat <= 82; lat += 1.8) {
+        var step = 1.8 / Math.max(Math.cos(lat * Math.PI / 180), 0.25);
+        for (var lon = -180; lon < 180; lon += step) if (d3.geoContains(land, [lon, lat])) dots.push([lon, lat]);
+      }
+      var lambda = 20, phi = -18, drag = null, t0 = performance.now();
+      var visible = function (p, margin) { return d3.geoDistance(p, [-lambda, -phi]) < Math.PI / 2 + (margin || 0); };
+      function lifted(p, k) { var s = proj.scale(); proj.scale(R * k); var q = proj(p); proj.scale(s); return q; }
+      function frame(now) {
+        if (!drag && !reduce) lambda -= 0.12;
+        proj.rotate([lambda, phi]);
+        g.clearRect(0, 0, W, H);
+        // soft shadow + sphere
+        g.save(); g.translate(W / 2, H / 2 - 8 + R + 14); g.scale(1, 0.12);
+        var sh = g.createRadialGradient(0, 0, 0, 0, 0, R * 0.8);
+        sh.addColorStop(0, 'rgba(27,36,64,.28)'); sh.addColorStop(1, 'rgba(27,36,64,0)');
+        g.fillStyle = sh; g.beginPath(); g.arc(0, 0, R * 0.8, 0, 6.2832); g.fill(); g.restore();
+        var sp = g.createRadialGradient(W / 2 - R * 0.35, H / 2 - 8 - R * 0.4, R * 0.1, W / 2, H / 2 - 8, R);
+        sp.addColorStop(0, '#FFFFFF'); sp.addColorStop(0.65, '#F1EEE4'); sp.addColorStop(1, '#DAD5C4');
+        g.beginPath(); path({ type: 'Sphere' }); g.fillStyle = sp; g.fill();
+        g.beginPath(); path(grat); g.strokeStyle = 'rgba(27,36,64,.06)'; g.lineWidth = 0.8; g.stroke();
+        // continents as dots, fading toward the limb
+        var center = [-lambda, -phi];
+        for (var i = 0; i < dots.length; i++) {
+          var d = d3.geoDistance(dots[i], center); if (d > Math.PI / 2) continue;
+          var q = proj(dots[i]), f = Math.cos(d);
+          g.fillStyle = 'rgba(27,36,64,' + (0.18 + 0.62 * f).toFixed(3) + ')';
+          g.beginPath(); g.arc(q[0], q[1], 0.7 + 1.1 * f, 0, 6.2832); g.fill();
+        }
+        // rim light
+        g.beginPath(); path({ type: 'Sphere' }); g.strokeStyle = 'rgba(143,99,28,.35)'; g.lineWidth = 1.2; g.stroke();
+        // arcs
+        var phase = ((now - t0) / 3200) % 1;
+        dest.forEach(function (ds, k) {
+          var interp = d3.geoInterpolate(ouaga, ds.p), seg = [];
+          for (var s = 0; s <= 80; s++) { var t = s / 80, p = interp(t); seg.push({ p: p, q: lifted(p, 1 + 0.22 * Math.sin(Math.PI * t)), v: visible(p, 0.25) }); }
+          g.lineWidth = 2; g.strokeStyle = 'rgba(185,131,42,.9)'; g.lineCap = 'round';
+          g.beginPath(); var on = false;
+          seg.forEach(function (x) { if (!x.v) { on = false; return; } on ? g.lineTo(x.q[0], x.q[1]) : g.moveTo(x.q[0], x.q[1]); on = true; });
+          g.stroke();
+          var tp = (phase + k * 0.5) % 1, x = seg[Math.round(tp * 80)];
+          if (x.v && !reduce) { var glow = g.createRadialGradient(x.q[0], x.q[1], 0, x.q[0], x.q[1], 12); glow.addColorStop(0, 'rgba(185,131,42,.9)'); glow.addColorStop(1, 'rgba(185,131,42,0)'); g.fillStyle = glow; g.beginPath(); g.arc(x.q[0], x.q[1], 12, 0, 6.2832); g.fill(); }
+        });
+        // places
+        g.font = '600 15px "IBM Plex Sans", sans-serif';
+        [{ p: ouaga, n: 'Ouagadougou', c: '#1B2440' }].concat(dest.map(function (d) { return { p: d.p, n: d.n, c: '#8F631C' }; })).forEach(function (pl) {
+          if (!visible(pl.p)) return; var q = proj(pl.p);
+          g.fillStyle = '#FAF9F5'; g.beginPath(); g.arc(q[0], q[1], 6.5, 0, 6.2832); g.fill();
+          g.fillStyle = pl.c; g.beginPath(); g.arc(q[0], q[1], 4, 0, 6.2832); g.fill();
+          g.lineWidth = 4; g.strokeStyle = 'rgba(250,249,245,.9)'; g.strokeText(pl.n, q[0] + 10, q[1] - 9); g.fillText(pl.n, q[0] + 10, q[1] - 9);
+        });
+        requestAnimationFrame(frame);
+      }
+      c.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, l: lambda, p: phi }; c.setPointerCapture(e.pointerId); c.style.cursor = 'grabbing'; });
+      c.addEventListener('pointermove', function (e) { if (!drag) return; lambda = drag.l + (e.clientX - drag.x) * 0.35; phi = Math.max(-50, Math.min(50, drag.p - (e.clientY - drag.y) * 0.35)); });
+      c.addEventListener('pointerup', function () { drag = null; c.style.cursor = 'grab'; });
       requestAnimationFrame(frame);
     }
-    c.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, r: rot }; c.setPointerCapture(e.pointerId); c.style.cursor = 'grabbing'; });
-    c.addEventListener('pointermove', function (e) { if (drag) rot = drag.r + (e.clientX - drag.x) * 0.01; });
-    c.addEventListener('pointerup', function () { drag = null; c.style.cursor = 'grab'; });
-    requestAnimationFrame(frame);
+    fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json').then(function (r) { return r.json(); })
+      .then(function (topo) { start(topojson.feature(topo, topo.objects.land)); })
+      .catch(function () { start(null); });
   })();
 </script>
 
